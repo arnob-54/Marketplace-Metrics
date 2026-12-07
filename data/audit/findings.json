@@ -1,0 +1,239 @@
+{
+  "generated_at": "2026-12-07T11:33:18.076488+00:00",
+  "exhibits": [
+    "X01_monthly_revenue.png",
+    "X02_payment_mix.png",
+    "X03_customer_spend_deciles.png",
+    "X04_cohort_retention.png",
+    "X05_ontime_trend.png",
+    "X06_delivery_dumbbell.png",
+    "X07_review_distribution.png",
+    "X08_freight_ratio.png",
+    "X09_category_scatter.png",
+    "X10_seller_lorenz.png",
+    "X11_seller_states.png",
+    "X12_lateness_impact.png"
+  ],
+  "findings": [
+    {
+      "module": "A",
+      "id": "F-A1",
+      "claim": "Black Friday month Nov-2017 is the revenue peak (R$ 1.15M, +53.6% MoM); growth plateaus around R$ 1.1M/month through 2018.",
+      "values": {
+        "peak_month": "2017-11",
+        "peak_revenue_brl": 1153364.2,
+        "peak_mom_pct": 53.55,
+        "gmv_total_brl": 15419773.75,
+        "aov_brl": 159.83
+      },
+      "sources": [
+        "Q03",
+        "Q01",
+        "Q02"
+      ]
+    },
+    {
+      "module": "A",
+      "id": "F-A2",
+      "claim": "Credit cards carry 78.5% of paid value and customers spread it over 3.5 installments on average (up to 24).",
+      "values": {
+        "credit_share_pct": 78.46,
+        "avg_installments": 3.5,
+        "max_installments": 24
+      },
+      "sources": [
+        "Q05"
+      ]
+    },
+    {
+      "module": "B",
+      "id": "F-B1",
+      "claim": "Only 3.00% of customers ever order twice (2,801 of 93,358); repeat buyers produce 5.60% of revenue — growth is acquisition-driven.",
+      "values": {
+        "repeat_rate_pct": 3.0,
+        "repeat_customers": 2801,
+        "unique_customers": 93358,
+        "repeat_revenue_share_pct": 5.6,
+        "repeat_revenue_brl": 864187.46
+      },
+      "sources": [
+        "Q06",
+        "Q07"
+      ]
+    },
+    {
+      "module": "B",
+      "id": "F-B2",
+      "claim": "Cohort retention collapses after month 0: median month-1 repeat activity is 0.46% of the cohort (75th pct 0.58%) — almost no cohort member returns within 30–60 days.",
+      "values": {
+        "median_m1_retention_pct": 0.46,
+        "p75_m1_retention_pct": 0.58,
+        "cohorts": 23
+      },
+      "sources": [
+        "Q08"
+      ]
+    },
+    {
+      "module": "B",
+      "id": "F-B3",
+      "claim": "Customer spend is bottom-heavy: the top 10% of customers contribute 38.3% of revenue, but the median customer spends R$ 108 once.",
+      "values": {
+        "top10pct_customer_revenue_share_pct": 38.25,
+        "median_spend_brl": 107.78
+      },
+      "sources": [
+        "Q10"
+      ]
+    },
+    {
+      "module": "B",
+      "id": "F-B4",
+      "claim": "Classic RFM degenerates here — 97.0% of persons have exactly one delivered order — so the segmentation reduces to recency × monetary × a repeat flag. The most-recent, highest-spend fifth (R5×M5) is 3,805 people carrying 11.1% of delivered revenue; recency and monetary rank -0.02 (Spearman) — essentially unrelated, so recency cannot proxy for spend.",
+      "values": {
+        "one_time_share_pct": 97.0,
+        "r5m5_persons": 3805,
+        "r5m5_revenue_share_pct": 11.07,
+        "recency_monetary_spearman": -0.02
+      },
+      "sources": [
+        "Q06",
+        "Q07",
+        "Q08"
+      ]
+    },
+    {
+      "module": "C",
+      "id": "F-C1",
+      "claim": "The promise is padded: 91.9% of delivered orders land before the promised date and the average parcel beats its promise by 11.2 days (promise averages 23.4 days from purchase).",
+      "values": {
+        "arrived_early_pct": 91.89,
+        "avg_early_buffer_days": 11.18,
+        "avg_promise_days": 23.37
+      },
+      "sources": [
+        "Q20",
+        "Q11"
+      ]
+    },
+    {
+      "module": "C",
+      "id": "F-C2",
+      "claim": "Northern/northeastern routes are the slowest and priciest: RR (29d actual vs 46d promised), AP (27d actual vs 46d promised), AM (26d actual vs 45d promised); freight eats up to 28% of product price in RR.",
+      "values": {
+        "slowest_states": {
+          "RR": {
+            "actual_days": 29.4,
+            "promised_days": 46.0
+          },
+          "AP": {
+            "actual_days": 27.2,
+            "promised_days": 46.2
+          },
+          "AM": {
+            "actual_days": 26.4,
+            "promised_days": 45.3
+          },
+          "AL": {
+            "actual_days": 24.5,
+            "promised_days": 32.6
+          },
+          "PA": {
+            "actual_days": 23.8,
+            "promised_days": 37.2
+          }
+        },
+        "highest_freight_ratio_state": "RR",
+        "highest_freight_ratio_pct": 28.1
+      },
+      "sources": [
+        "Q12",
+        "Q14"
+      ]
+    },
+    {
+      "module": "C",
+      "id": "F-C3",
+      "claim": "Seller handover discipline is the first domino: 9.0% of delivered orders reach the carrier after the seller's own shipping deadline.",
+      "values": {
+        "late_handover_pct": 9.03
+      },
+      "sources": [
+        "Q-10 audit"
+      ]
+    },
+    {
+      "module": "D",
+      "id": "F-D1",
+      "claim": "Lateness is the single biggest review destroyer: late orders average 2.57 stars with 54.1% scoring 1–2 stars, versus 4.29 stars and 9.2% for on-time orders.",
+      "values": {
+        "late_avg_score": 2.57,
+        "ontime_avg_score": 4.29,
+        "late_low_share_pct": 54.07,
+        "ontime_low_share_pct": 9.22,
+        "reviewed_orders": 95824
+      },
+      "sources": [
+        "Q13"
+      ]
+    },
+    {
+      "module": "D",
+      "id": "F-D2",
+      "claim": "Late orders are just 8.0% of reviewed deliveries yet account for 37.9% of all 1-star reviews (3,540 of 9,351).",
+      "values": {
+        "late_share_of_deliveries_pct": 7.99,
+        "late_share_of_1star_pct": 37.86,
+        "one_star_total": 9351,
+        "one_star_from_late": 3540
+      },
+      "sources": [
+        "Q16"
+      ]
+    },
+    {
+      "module": "D",
+      "id": "F-D3",
+      "claim": "Across 58 revenue-bearing categories, revenue and satisfaction are nearly unrelated (Pearson r = -0.14) — the marketplace monetizes despite mixed experience; worst large categories score office_furniture (3.52), audio (3.84), home_confort (3.85).",
+      "values": {
+        "category_count": 58,
+        "revenue_review_corr": -0.143,
+        "worst_big_categories": {
+          "office_furniture": 3.52,
+          "audio": 3.84,
+          "home_confort": 3.85
+        }
+      },
+      "sources": [
+        "Q17",
+        "Q15"
+      ]
+    },
+    {
+      "module": "E",
+      "id": "F-E1",
+      "claim": "Seller revenue is highly concentrated: Gini 0.78; the top decile (297 sellers) holds 66.3% of revenue — matching SQL's 66.29% for decile 10.",
+      "values": {
+        "gini": 0.782,
+        "top_decile_share_pct": 66.29,
+        "sellers_total": 2970
+      },
+      "sources": [
+        "Q18"
+      ]
+    },
+    {
+      "module": "E",
+      "id": "F-E2",
+      "claim": "Supply-side geography compounds the risk: 64.6% of revenue ships from São Paulo sellers and 81.5% from just three states (SP, PR, MG).",
+      "values": {
+        "sp_revenue_share_pct": 64.57,
+        "top3_states_revenue_share_pct": 81.49,
+        "sp_sellers_pct": 59.74
+      },
+      "sources": [
+        "Q19"
+      ]
+    }
+  ]
+}

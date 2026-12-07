@@ -1,0 +1,65 @@
+[
+  {
+    "claim": "GMV delivered (BRL)",
+    "sql": 15419773.75,
+    "python": 15419773.75,
+    "match": true,
+    "source": "Q01"
+  },
+  {
+    "claim": "AOV delivered (BRL)",
+    "sql": 159.83,
+    "python": 159.83,
+    "match": true,
+    "source": "Q02"
+  },
+  {
+    "claim": "Repeat customer rate (%)",
+    "sql": 3.0,
+    "python": 3.0,
+    "match": true,
+    "source": "Q06"
+  },
+  {
+    "claim": "Repeat revenue share (%)",
+    "sql": 5.6,
+    "python": 5.6,
+    "match": true,
+    "source": "Q07"
+  },
+  {
+    "claim": "Arrived-early share (%)",
+    "sql": 91.88,
+    "python": 91.89,
+    "match": true,
+    "source": "Q20"
+  },
+  {
+    "claim": "Late-order avg review score",
+    "sql": 2.57,
+    "python": 2.57,
+    "match": true,
+    "source": "Q13"
+  },
+  {
+    "claim": "Credit-card paid share (%)",
+    "sql": 78.46,
+    "python": 78.46,
+    "match": true,
+    "source": "Q05"
+  },
+  {
+    "claim": "Top seller decile revenue share (%)",
+    "sql": 66.29,
+    "python": 66.29,
+    "match": true,
+    "source": "Q18"
+  },
+  {
+    "claim": "São Paulo seller revenue share (%)",
+    "sql": 64.57,
+    "python": 64.57,
+    "match": true,
+    "source": "Q19"
+  }
+]
