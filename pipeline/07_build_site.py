@@ -260,8 +260,8 @@ HTML = f'''<!DOCTYPE html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Marketplace Metrics — Orders: 100k, Decisions: 3">
 <meta property="og:description" content="A full-stack data-analysis case file on the Olist Brazilian e-commerce dataset: 100k orders audited, three defensible decisions, every number traceable to SQL.">
-<meta property="og:url" content="https://arnob-54.github.io/marketplace-metrics/">
-<meta property="og:image" content="https://arnob-54.github.io/marketplace-metrics/assets/charts/X01_monthly_revenue.png">
+<meta property="og:url" content="https://arnob-54.github.io/Marketplace-Metrics/">
+<meta property="og:image" content="https://arnob-54.github.io/Marketplace-Metrics/assets/charts/X01_monthly_revenue.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

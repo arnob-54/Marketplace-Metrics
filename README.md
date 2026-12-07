@@ -2,7 +2,7 @@
 
 **The closer of the portfolio trilogy:** environment ([Dhaka Air Quality Intelligence](https://arnob-54.github.io/Dhaka-Air-Quality-Intelligence/)) → science (genomics suite) → **commerce (this)**. One dataset, five layers, every number explainable — pointed at the questions a Data Analyst is actually hired to answer.
 
-**Live case file:** https://arnob-54.github.io/marketplace-metrics/ · **Data:** [Olist Brazilian E-commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (public, CC BY-NC-SA 4.0)
+**Live case file:** https://arnob-54.github.io/Marketplace-Metrics/ · **Data:** [Olist Brazilian E-commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (public, CC BY-NC-SA 4.0)
 
 ## TL;DR
 

@@ -235,7 +235,7 @@ Place it **first or second** among selected works — it is the one that speaks 
 - **One-liner:** A full-stack business analysis of 100k marketplace orders: MySQL star schema, a 20-query business library, and three defensible decisions — every number traceable to SQL.
 - **Metrics strip (4):** R$ 15.4M GMV · 96,478 delivered orders · 91.9% on-time · 3.00% repeat rate
 - **Tags:** `MySQL` `SQL` `Python` `Excel` `Power BI` `Tableau` `RFM` `Cohort Analysis` `Data Quality Audit`
-- **Live:** https://arnob-54.github.io/marketplace-metrics/  · **Repo:** https://github.com/arnob-54/marketplace-metrics
+- **Live:** https://arnob-54.github.io/Marketplace-Metrics/  · **Repo:** https://github.com/arnob-54/marketplace-metrics
 - **Date:** December 2026 · **Context:** capstone of a self-directed data-analyst track — the commerce leg of the environment → science → commerce portfolio arc
 
 ## 3. Suggested copy blocks
@@ -333,7 +333,7 @@ readme = f"""# Marketplace Metrics — Orders: 100k, Decisions: 3
 
 **The closer of the portfolio trilogy:** environment ([Dhaka Air Quality Intelligence](https://arnob-54.github.io/Dhaka-Air-Quality-Intelligence/)) → science (genomics suite) → **commerce (this)**. One dataset, five layers, every number explainable — pointed at the questions a Data Analyst is actually hired to answer.
 
-**Live case file:** https://arnob-54.github.io/marketplace-metrics/ · **Data:** [Olist Brazilian E-commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (public, CC BY-NC-SA 4.0)
+**Live case file:** https://arnob-54.github.io/Marketplace-Metrics/ · **Data:** [Olist Brazilian E-commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (public, CC BY-NC-SA 4.0)
 
 ## TL;DR
 

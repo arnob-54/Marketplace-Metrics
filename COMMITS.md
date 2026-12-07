@@ -17,7 +17,7 @@
 
 ## After the push
 
-1. **GitHub Pages:** repo Settings → Pages → Deploy from branch → `main` → `/ (root)`. The site is `index.html` at the root, so `https://arnob-54.github.io/marketplace-metrics/` goes live within a minute or two.
+1. **GitHub Pages:** repo Settings → Pages → Deploy from branch → `main` → `/ (root)`. The site is `index.html` at the root, so `https://arnob-54.github.io/Marketplace-Metrics/` goes live within a minute or two.
 2. **Build the .pbix** with [`powerbi/BUILD_SPEC.md`](powerbi/BUILD_SPEC.md) (~2–3 h). Export page PNGs into `powerbi/screenshots/` and add a screenshot commit: `feat(powerbi): assembled dashboard screenshots`.
 3. **Tableau Public** per [`powerbi/TABLEAU_SPEC.md`](powerbi/TABLEAU_SPEC.md); add the public URL to the README's "Live case file" line and to the portfolio brief's link table.
 4. **Hand [`docs/PORTFOLIO_BRIEF.md`](docs/PORTFOLIO_BRIEF.md)** to the agent customizing the portfolio.

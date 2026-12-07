@@ -16,7 +16,7 @@ Place it **first or second** among selected works — it is the one that speaks 
 - **One-liner:** A full-stack business analysis of 100k marketplace orders: MySQL star schema, a 20-query business library, and three defensible decisions — every number traceable to SQL.
 - **Metrics strip (4):** R$ 15.4M GMV · 96,478 delivered orders · 91.9% on-time · 3.00% repeat rate
 - **Tags:** `MySQL` `SQL` `Python` `Excel` `Power BI` `Tableau` `RFM` `Cohort Analysis` `Data Quality Audit`
-- **Live:** https://arnob-54.github.io/marketplace-metrics/  · **Repo:** https://github.com/arnob-54/marketplace-metrics
+- **Live:** https://arnob-54.github.io/Marketplace-Metrics/  · **Repo:** https://github.com/arnob-54/marketplace-metrics
 - **Date:** December 2026 · **Context:** capstone of a self-directed data-analyst track — the commerce leg of the environment → science → commerce portfolio arc
 
 ## 3. Suggested copy blocks
