@@ -1,0 +1,32 @@
+{
+  "loaded": true,
+  "tables": {
+    "dim_dates": 791,
+    "dim_customers": 99441,
+    "dim_sellers": 3095,
+    "dim_products": 32951,
+    "fact_orders": 99441,
+    "fact_order_items": 112650,
+    "fact_order_payments": 103886
+  },
+  "checks": [
+    {
+      "name": "GMV: SQL vs pandas (delivered)",
+      "sql": 15419773.75,
+      "pandas": 15419773.75,
+      "match": true
+    },
+    {
+      "name": "fact_orders rows vs raw orders",
+      "sql": 99441,
+      "pandas": 99441,
+      "match": true
+    },
+    {
+      "name": "avg review score: SQL vs pandas",
+      "sql": 4.0864,
+      "pandas": 4.0864,
+      "match": true
+    }
+  ]
+}
