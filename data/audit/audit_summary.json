@@ -1,0 +1,381 @@
+{
+  "generated_at": "2026-12-07T11:31:30.845761+00:00",
+  "source": "Kaggle olistbr/brazilian-ecommerce (public download, no auth)",
+  "tables": {
+    "olist_customers_dataset.csv": {
+      "rows": 99441,
+      "cols": 5,
+      "nulls_total": 0,
+      "nulls_by_col": {},
+      "exact_dup_rows": 0,
+      "size_mb": 32.5
+    },
+    "olist_geolocation_dataset.csv": {
+      "rows": 1000163,
+      "cols": 5,
+      "nulls_total": 0,
+      "nulls_by_col": {},
+      "exact_dup_rows": 261831,
+      "size_mb": 182.6
+    },
+    "olist_order_items_dataset.csv": {
+      "rows": 112650,
+      "cols": 7,
+      "nulls_total": 0,
+      "nulls_by_col": {},
+      "exact_dup_rows": 0,
+      "size_mb": 31.0
+    },
+    "olist_order_payments_dataset.csv": {
+      "rows": 103886,
+      "cols": 5,
+      "nulls_total": 0,
+      "nulls_by_col": {},
+      "exact_dup_rows": 0,
+      "size_mb": 17.0
+    },
+    "olist_order_reviews_dataset.csv": {
+      "rows": 99224,
+      "cols": 7,
+      "nulls_total": 145903,
+      "nulls_by_col": {
+        "review_comment_title": 87656,
+        "review_comment_message": 58247
+      },
+      "exact_dup_rows": 0,
+      "size_mb": 29.1
+    },
+    "olist_orders_dataset.csv": {
+      "rows": 99441,
+      "cols": 8,
+      "nulls_total": 4908,
+      "nulls_by_col": {
+        "order_approved_at": 160,
+        "order_delivered_carrier_date": 1783,
+        "order_delivered_customer_date": 2965
+      },
+      "exact_dup_rows": 0,
+      "size_mb": 31.8
+    },
+    "olist_products_dataset.csv": {
+      "rows": 32951,
+      "cols": 9,
+      "nulls_total": 2448,
+      "nulls_by_col": {
+        "product_category_name": 610,
+        "product_name_lenght": 610,
+        "product_description_lenght": 610,
+        "product_photos_qty": 610,
+        "product_weight_g": 2,
+        "product_length_cm": 2,
+        "product_height_cm": 2,
+        "product_width_cm": 2
+      },
+      "exact_dup_rows": 0,
+      "size_mb": 6.8
+    },
+    "olist_sellers_dataset.csv": {
+      "rows": 3095,
+      "cols": 4,
+      "nulls_total": 0,
+      "nulls_by_col": {},
+      "exact_dup_rows": 0,
+      "size_mb": 0.8
+    },
+    "product_category_name_translation.csv": {
+      "rows": 71,
+      "cols": 2,
+      "nulls_total": 0,
+      "nulls_by_col": {},
+      "exact_dup_rows": 0,
+      "size_mb": 0.0
+    }
+  },
+  "integrity": [
+    {
+      "child": "orders",
+      "parent": "customers",
+      "key": "customer_id",
+      "matched": 99441,
+      "total": 99441,
+      "pct": 100.0
+    },
+    {
+      "child": "order_items",
+      "parent": "orders",
+      "key": "order_id",
+      "matched": 112650,
+      "total": 112650,
+      "pct": 100.0
+    },
+    {
+      "child": "order_payments",
+      "parent": "orders",
+      "key": "order_id",
+      "matched": 103886,
+      "total": 103886,
+      "pct": 100.0
+    },
+    {
+      "child": "order_reviews",
+      "parent": "orders",
+      "key": "order_id",
+      "matched": 99224,
+      "total": 99224,
+      "pct": 100.0
+    },
+    {
+      "child": "order_items",
+      "parent": "products",
+      "key": "product_id",
+      "matched": 112650,
+      "total": 112650,
+      "pct": 100.0
+    },
+    {
+      "child": "order_items",
+      "parent": "sellers",
+      "key": "seller_id",
+      "matched": 112650,
+      "total": 112650,
+      "pct": 100.0
+    }
+  ],
+  "quirks": [
+    {
+      "id": "Q-01",
+      "title": "Multiple reviews per order",
+      "hypothesis": "An order can receive more than one review row",
+      "verdict": "confirmed",
+      "evidence": {
+        "orders_with_multiple_reviews": 547,
+        "max_reviews_per_order": 3,
+        "review_rows": 99224,
+        "distinct_orders": 98673
+      },
+      "handling": "Analysis uses the latest review per order (max review_answer_timestamp); dedup documented."
+    },
+    {
+      "id": "Q-02",
+      "title": "Delivered orders without delivery timestamps",
+      "hypothesis": "status=delivered rows can lack delivered_customer_date",
+      "verdict": "confirmed",
+      "evidence": {
+        "delivered_orders": 96478,
+        "missing_customer_date": 8,
+        "missing_carrier_date": 2
+      },
+      "handling": "Those orders are excluded from delivery-time metrics (denominators stated per metric)."
+    },
+    {
+      "id": "Q-03",
+      "title": "Status vs timestamps consistency",
+      "hypothesis": "Non-delivered orders should not carry delivery dates",
+      "verdict": "partial",
+      "evidence": {
+        "non_delivered_with_customer_date": 6,
+        "all_order_statuses": {
+          "delivered": 96478,
+          "shipped": 1107,
+          "canceled": 625,
+          "unavailable": 609,
+          "invoiced": 314,
+          "processing": 301,
+          "created": 5,
+          "approved": 2
+        }
+      },
+      "handling": "All time metrics filter on status='delivered' AND non-null dates; others untouched."
+    },
+    {
+      "id": "Q-04",
+      "title": "Geolocation: 1M rows, many-per-prefix, foreign coordinates",
+      "hypothesis": "geolocation table has duplicates per prefix and coordinates outside Brazil",
+      "verdict": "confirmed",
+      "evidence": {
+        "rows": 1000163,
+        "distinct_zip_prefixes": 19015,
+        "max_rows_per_prefix": 1146,
+        "rows_outside_brazil_bbox": 42,
+        "share_outside_pct": 0.0
+      },
+      "handling": "Aggregated to zip-prefix level (mean lat/lng) for maps; raw table never loaded into the DB."
+    },
+    {
+      "id": "Q-05",
+      "title": "Payment anomalies (not_defined, 0 installments, split payments)",
+      "hypothesis": "payment table contains a not_defined type, zero-installment rows and split payments",
+      "verdict": "confirmed",
+      "evidence": {
+        "rows": 103886,
+        "not_defined_rows": 3,
+        "zero_installments": 2,
+        "orders_with_multiple_payment_rows": 2961,
+        "payment_types": {
+          "credit_card": 76795,
+          "boleto": 19784,
+          "voucher": 5775,
+          "debit_card": 1529,
+          "not_defined": 3
+        }
+      },
+      "handling": "not_defined/0-installment rows kept but flagged; payment_value summed per order for revenue cross-check."
+    },
+    {
+      "id": "Q-06",
+      "title": "Products with missing category / dimensions",
+      "hypothesis": "Some products lack category and physical attrs",
+      "verdict": "confirmed",
+      "evidence": {
+        "products": 32951,
+        "missing_category": 610,
+        "missing_description": 610,
+        "missing_weight": 2,
+        "categories_without_translation": 13
+      },
+      "handling": "Missing english category -> 'uncategorized'; dimension gaps excluded from size-based metrics only."
+    },
+    {
+      "id": "Q-07",
+      "title": "Impossible timestamp sequences",
+      "hypothesis": "Approval/Carrier/Delivery earlier than purchase",
+      "verdict": "confirmed",
+      "evidence": {
+        "delivery_before_purchase": 0,
+        "approval_before_purchase": 0,
+        "carrier_before_purchase": 166
+      },
+      "handling": "Counts reported in LIMITATIONS; delivery-time metrics use raw timestamps (edge cases are negligible)."
+    },
+    {
+      "id": "Q-08",
+      "title": "Order-volume blackout in late 2016",
+      "hypothesis": "A multi-month near-zero gap exists in 2016-2017",
+      "verdict": "confirmed",
+      "evidence": {
+        "months_below_100_orders": {
+          "2016-09-01": 4,
+          "2016-11-01": 0,
+          "2016-12-01": 1,
+          "2018-09-01": 16,
+          "2018-10-01": 4
+        },
+        "total_months": 26
+      },
+      "handling": "MoM growth computed on delivered orders with the gap documented; dashboard charts annotate it."
+    },
+    {
+      "id": "Q-09",
+      "title": "Window edges: data starts mid-stream and stops mid-Oct 2018",
+      "hypothesis": "The dataset window is truncated at both ends",
+      "verdict": "confirmed",
+      "evidence": {
+        "first_purchase": "2016-09-04",
+        "last_purchase": "2018-10-17",
+        "delivered_after_last30d": 11
+      },
+      "handling": "Growth metrics avoid the first two months and the final partial month; noted in LIMITATIONS."
+    },
+    {
+      "id": "Q-10",
+      "title": "Sellers missing their own shipping deadline",
+      "hypothesis": "carrier handover often after shipping_limit_date",
+      "verdict": "confirmed",
+      "evidence": {
+        "delivered_orders_with_handover": 96476,
+        "late_handover_pct": 9.03
+      },
+      "handling": "Used as an operational KPI (seller handover discipline) in module C."
+    },
+    {
+      "id": "Q-11",
+      "title": "customer_id is order-scoped; customer_unique_id is the person",
+      "hypothesis": "The customers table carries two identifiers with different granularity",
+      "verdict": "confirmed",
+      "evidence": {
+        "orders": 99441,
+        "customer_ids": 99441,
+        "unique_customers": 96096,
+        "unique_ids_with_gt1_order": 2997
+      },
+      "handling": "Repeat-rate and RFM use customer_unique_id; joins to orders use customer_id. Counts here span all statuses (2,997 persons with >1 order); the delivered-only repeat base quoted in the memo and LIMITATIONS is 2,801."
+    },
+    {
+      "id": "Q-12",
+      "title": "Reviews are heavily 5-star skewed; most have no text",
+      "hypothesis": "Review scores skew to 5 and text fields are mostly empty",
+      "verdict": "confirmed",
+      "evidence": {
+        "five_star_share_pct": 57.78,
+        "one_two_star_share_pct": 14.69,
+        "missing_comment_title": 87656,
+        "missing_comment_message": 58247
+      },
+      "handling": "Quantitative score analysis only; text mining out of scope (stated in LIMITATIONS)."
+    },
+    {
+      "id": "Q-13",
+      "title": "order_items key uniqueness",
+      "hypothesis": "(order_id, order_item_id) should be unique",
+      "verdict": "not found (key is unique)",
+      "evidence": {
+        "rows": 112650,
+        "dup_keys": 0
+      },
+      "handling": "Key used as the fact-table grain."
+    },
+    {
+      "id": "Q-14",
+      "title": "Sellers concentrated in Sao Paulo",
+      "hypothesis": "Most sellers sit in a single state",
+      "verdict": "confirmed",
+      "evidence": {
+        "sellers": 3095,
+        "sp_share_pct": 59.74,
+        "top3_states_share_pct": 78.9
+      },
+      "handling": "Concentration risk quantified against revenue in module E."
+    },
+    {
+      "id": "Q-15",
+      "title": "review_id uniqueness",
+      "hypothesis": "Each review row should have a unique review_id",
+      "verdict": "confirmed",
+      "evidence": {
+        "review_rows": 99224,
+        "duplicate_review_ids": 814
+      },
+      "handling": "review_id treated as the review grain; order-level dedup per Q-01."
+    },
+    {
+      "id": "Q-16",
+      "title": "Payment totals vs billed totals",
+      "hypothesis": "order payments should reconcile to price+freight",
+      "verdict": "not found",
+      "evidence": {
+        "orders_compared": 98665,
+        "orders_where_payment_equals_billed_1c": 98285,
+        "match_share_pct": 99.61,
+        "median_abs_gap_brl": 3.8
+      },
+      "handling": "GMV defined from item price+freight (seller side); payment totals kept as a separate payer-side lens."
+    }
+  ],
+  "coverage": {
+    "first_purchase": "2016-09-04 21:15:19",
+    "last_purchase": "2018-10-17 17:30:18",
+    "order_status_counts": {
+      "delivered": 96478,
+      "shipped": 1107,
+      "canceled": 625,
+      "unavailable": 609,
+      "invoiced": 314,
+      "processing": 301,
+      "created": 5,
+      "approved": 2
+    },
+    "states_customers": 27,
+    "states_sellers": 23,
+    "cities_customers": 4119
+  }
+}
