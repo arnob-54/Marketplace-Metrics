@@ -1,0 +1,9 @@
+{
+  "dim_customer.csv": 99441,
+  "dim_product.csv": 32951,
+  "dim_seller.csv": 3095,
+  "dim_date.csv": 791,
+  "fact_orders.csv": 99441,
+  "fact_order_items.csv": 112650,
+  "fact_payments.csv": 103886
+}

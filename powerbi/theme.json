@@ -1,0 +1,21 @@
+{
+  "name": "Marketplace Metrics",
+  "dataColors": ["#6E1423", "#8A6D3B", "#3E4A5A", "#8A8378", "#B45A52", "#5A5A3D"],
+  "background": "#FFFFFF",
+  "foreground": "#1B1512",
+  "tableAccent": "#6E1423",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "title": [{ "fontColor": "#1B1512", "fontSize": 12 }],
+        "labels": [{ "color": "#1B1512" }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F7F2EA" } }, "transparency": 0 }]
+      }
+    }
+  }
+}
