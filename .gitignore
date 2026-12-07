@@ -1,0 +1,16 @@
+# Raw + derived data never enter version control — the pipeline regenerates both.
+# The repo carries the ingest script, the download command (README) and the small
+# audit ledgers (data/audit/) that prove what the pipeline produced.
+data/raw/
+data/cleaned/
+
+# local artifacts
+__pycache__/
+*.pyc
+.DS_Store
+
+# heavy binaries the specs tell you how to build
+*.pbix
+
+# the original archive (one-command download, see README)
+*.zip
