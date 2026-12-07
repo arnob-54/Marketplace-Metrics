@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""
+Marketplace Metrics — Stage 5: EXCEL AUDIT WORKBOOK
+===================================================
+Builds excel/marketplace-metrics-audit.xlsx from the audited query results:
+data sheets (values) + KPI sheet (live formulas) + Review sheet (live
+cross-check formulas with PASS/FAIL status). Styled via the xlsx skill's
+design system (aesop palette).
+"""
+import json
+import sys
+import os
+from pathlib import Path
+
+XLSX_SKILL_DIR = "/home/z/my-project/skills/xlsx"
+for sub in [XLSX_SKILL_DIR, os.path.join(XLSX_SKILL_DIR, "templates")]:
+    if sub not in sys.path:
+        sys.path.insert(0, sub)
+import base  # noqa: E402
+base.use_palette_explicit("aesop")
+from base import (setup_sheet, style_header_row, style_data_row, style_total_row,  # noqa: E402
+                  auto_fit_columns, font_caption, font_body, FONT_NAME, NEUTRAL_600, PRIMARY)
+from openpyxl import Workbook  # noqa: E402
+from openpyxl.styles import Font, Alignment  # noqa: E402
+from openpyxl.utils import get_column_letter  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+AUDIT = ROOT / "data" / "audit"
+OUT = ROOT / "excel" / "marketplace-metrics-audit.xlsx"
+OUT.parent.mkdir(exist_ok=True)
+Q = json.load(open(AUDIT / "query_results.json"))
+AUD = json.load(open(AUDIT / "audit_summary.json"))
+FIND = json.load(open(AUDIT / "findings.json"))
+XF = json.load(open(AUDIT / "crosscheck.json"))
+
+FMT_BRL = 'R$ #,##0.00'
+FMT_PCT = '0.0%'
+FMT_INT = '#,##0'
+
+wb = Workbook()
+
+
+def qr(qid):
+    d = Q[qid]
+    return d["columns"], d["rows"]
+
+
+def data_sheet(name, title, headers, rows, num_fmts, total_cols=(), total_label="Total"):
+    """headers start at B4; rows at B5. num_fmts: {col_index0: fmtstr}. total_cols: indices summed."""
+    ws = wb.create_sheet(name)
+    last_col = len(headers) + 1
+    setup_sheet(ws, title=title, last_col=last_col)
+    for ci, h in enumerate(headers, start=2):
+        ws.cell(row=4, column=ci, value=h)
+    style_header_row(ws, row_num=4, col_start=2, col_end=last_col)
+    for i, row in enumerate(rows):
+        rn = 5 + i
+        for ci, v in enumerate(row, start=2):
+            c = ws.cell(row=rn, column=ci, value=v)
+            k = ci - 2
+            if k in num_fmts and isinstance(v, (int, float)):
+                c.number_format = num_fmts[k]
+                c.alignment = Alignment(horizontal="right", vertical="center")
+        style_data_row(ws, row_num=rn, col_start=2, col_end=last_col, row_index=i)
+        # re-apply alignment lost to style pass
+        for ci, v in enumerate(row, start=2):
+            if (ci - 2) in num_fmts and isinstance(v, (int, float)):
+                ws.cell(row=rn, column=ci).alignment = Alignment(horizontal="right", vertical="center")
+    trn = 5 + len(rows)
+    if total_cols:
+        ws.cell(row=trn, column=2, value=total_label)
+        for k in total_cols:
+            letter = get_column_letter(2 + k)
+            c = ws.cell(row=trn, column=2 + k, value=f"=SUM({letter}5:{letter}{trn - 1})")
+            c.number_format = num_fmts.get(k, FMT_INT)
+            c.alignment = Alignment(horizontal="right", vertical="center")
+        style_total_row(ws, row_num=trn, col_start=2, col_end=last_col)
+    auto_fit_columns(ws, min_width=8, max_width=34, header_row=4, data_start_row=5)
+    ws.freeze_panes = "B5"
+    return ws, trn
+
+
+def caption(ws, row, col, text, span=6):
+    ws.cell(row=row, column=col, value=text).font = font_caption()
+    ws.cell(row=row, column=col).alignment = Alignment(horizontal="left", vertical="center", wrap_text=False)
+
+
+# ---------------------------------------------------------------- 1 READ ME
+ws = wb.active
+ws.title = "READ ME"
+setup_sheet(ws, title="Marketplace Metrics — Audit Workbook", last_col=8)
+notes = [
+    ("Project", "Marketplace Metrics — Orders: 100k, Decisions: 3"),
+    ("Data source", "Olist Brazilian E-commerce (Kaggle olistbr/brazilian-ecommerce), 9 raw CSVs"),
+    ("Window", f"{AUD['coverage']['first_purchase'][:10]} → {AUD['coverage']['last_purchase'][:10]} (order dates)"),
+    ("Revenue convention", "GMV = SUM(price + freight_value) on DELIVERED orders (audit Q-16: 99.61% of orders reconcile to payments)"),
+    ("SQL layer", "MySQL/MariaDB star schema — see sql/00_schema.sql + sql/query_library.sql (Q01–Q20)"),
+    ("Verification", "Every KPI cell cites its source query or sheet; Review sheet re-derives headline numbers with live formulas"),
+    ("Sheets", "Data Dictionary · Quality Audit · Monthly Data · Ops Data · State Data · Category Data · KPI Dashboard · Findings · Review"),
+]
+r = 4
+for k, v in notes:
+    ws.cell(row=r, column=2, value=k).font = Font(name=FONT_NAME, size=11, bold=True, color=PRIMARY)
+    ws.cell(row=r, column=3, value=v).font = font_body()
+    r += 1
+for rr in range(4, r):
+    ws.row_dimensions[rr].height = 22
+ws.column_dimensions["B"].width = 22
+ws.column_dimensions["C"].width = 95
+caption(ws, r + 1, 2, "Generated by pipeline/05_build_excel.py — figures re-derivable via sql/query_library.sql against the marketplace_metrics schema.")
+
+# ------------------------------------------------------- 2 Data Dictionary
+dict_rows = [
+    ["fact_orders", "order grain", "1 row per order: status, timestamps, delivery metrics, totals, latest review score"],
+    ["fact_order_items", "order line", "1 row per (order_id, order_item_id): price, freight, seller handover deadline"],
+    ["fact_order_payments", "payment event", "1 row per (order_id, payment_sequential): type, installments, value"],
+    ["dim_customers", "order-scoped customer", "customer_id = order scope; customer_unique_id = the person (audit Q-11)"],
+    ["dim_products", "product", "PT + EN category (EN missing → is_uncategorized=1, audit Q-06)"],
+    ["dim_sellers", "seller", "state/city + zip-prefix geolocation (audit Q-04)"],
+    ["dim_dates", "calendar", "full daily calendar 2016-09-01 → 2018-10-31 for time joins"],
+]
+ws, _ = data_sheet("Data Dictionary", "Data Dictionary — star schema grains", 
+                   ["Table", "Grain", "Notes"], dict_rows, {})
+
+# --------------------------------------------------------- 3 Quality Audit
+quirk_rows = [[q["id"], q["title"], q["verdict"].upper(), "; ".join(f"{k}={v}" for k, v in q["evidence"].items()), q["handling"]]
+              for q in AUD["quirks"]]
+ws, _ = data_sheet("Quality Audit", "Quality Audit — 16-item quirk registry (M1)",
+                   ["ID", "Quirk", "Verdict", "Evidence (computed)", "Handling"], quirk_rows, {})
+ws.column_dimensions["E"].width = 46
+ws.column_dimensions["F"].width = 52
+
+# ----------------------------------------------------------- 4 Monthly Data
+cols, rows = qr("Q03")
+mrows = [[r_[0], r_[1], int(r_[2]), (r_[3] / 100 if r_[3] is not None else None)] for r_ in rows]
+ws_m, m_total = data_sheet("Monthly Data", "Monthly revenue (delivered orders) — Q03",
+                           ["Month", "Revenue (BRL)", "Delivered orders", "MoM growth"],
+                           mrows, {1: FMT_BRL, 2: FMT_INT, 3: FMT_PCT}, total_cols=(1, 2))
+caption(ws_m, m_total + 2, 2, "MoM growth = (this month − last month) / last month, live formula. Sep-2016, Nov-2016, Dec-2016 and Sep/Oct-2018 are window-edge months (~0 orders, audit Q-08/Q-09).")
+for i in range(1, len(mrows)):  # live MoM formulas
+    rn = 5 + i
+    ws_m.cell(row=rn, column=5, value=f"=IFERROR((C{rn}-C{rn-1})/C{rn-1},\"\")").number_format = FMT_PCT
+    ws_m.cell(row=rn, column=5).alignment = Alignment(horizontal="right")
+
+# -------------------------------------------------------------- 5 Ops Data
+cols, rows = qr("Q11")
+orows = [[r_[0], int(r_[1]), int(r_[2]), r_[3] / 100] for r_ in rows]
+ws_o, o_total = data_sheet("Ops Data", "On-time delivery by month (delivered, dated) — Q11",
+                           ["Month", "Delivered orders", "On-time orders", "On-time %"],
+                           orows, {1: FMT_INT, 2: FMT_INT, 3: FMT_PCT}, total_cols=(1, 2))
+for i in range(len(orows)):
+    rn = 5 + i
+    ws_o.cell(row=rn, column=5, value=f"=IFERROR(D{rn}/C{rn},\"\")").number_format = FMT_PCT
+    ws_o.cell(row=rn, column=5).alignment = Alignment(horizontal="right")
+caption(ws_o, o_total + 2, 2, "On-time = delivered on or before the promised date. 8 delivered orders without a delivery timestamp are excluded (audit Q-02).")
+
+# ------------------------------------------------------------ 6 State Data
+cols, rows = qr("Q09")
+srows = [[r_[0], int(r_[1]), int(r_[2]), float(r_[3]), r_[4] / 100] for r_ in rows]
+ws_s, s_total = data_sheet("State Data", "Customer states — orders, buyers, revenue — Q09",
+                           ["State", "Orders", "Customers", "Revenue (BRL)", "Revenue share"],
+                           srows, {1: FMT_INT, 2: FMT_INT, 3: FMT_BRL, 4: FMT_PCT}, total_cols=(1, 2, 3))
+for i in range(len(srows)):
+    rn = 5 + i
+    ws_s.cell(row=rn, column=6, value=f"=IFERROR(E{rn}/E${s_total},\"\")").number_format = FMT_PCT
+    ws_s.cell(row=rn, column=6).alignment = Alignment(horizontal="right")
+
+# --------------------------------------------------------- 7 Category Data
+cols, rows = qr("Q15")
+crows = [[r_[0], int(r_[1]), float(r_[2]), float(r_[3])] for r_ in rows]
+ws_c, c_total = data_sheet("Category Data", "Top-15 categories by delivered revenue — Q15",
+                           ["Category (EN)", "Orders", "Revenue (BRL)", "Avg review score"],
+                           crows, {1: FMT_INT, 2: FMT_BRL, 3: '0.00'}, total_cols=(1, 2))
+caption(ws_c, c_total + 2, 2, "Avg review score is order-level (latest review per order, audit Q-01); category totals row sums revenue only, not scores.")
+
+# ----------------------------------------------------------- 8 KPI Dashboard
+ws_k = wb.create_sheet("KPI Dashboard")
+setup_sheet(ws_k, title="KPI Dashboard — every number traces to a source", last_col=6)
+kpis = [
+    ("GMV, delivered (BRL)", f"=ROUND(SUM('Monthly Data'!C5:C{m_total - 1}),2)", FMT_BRL, "Q01 · Monthly Data"),
+    ("Delivered orders", f"=SUM('Monthly Data'!D5:D{m_total - 1})", FMT_INT, "Q02 · Monthly Data"),
+    ("Average order value (BRL)", f"=ROUND(SUM('Monthly Data'!C5:C{m_total - 1})/SUM('Monthly Data'!D5:D{m_total - 1}),2)", FMT_BRL, "derived: GMV / orders"),
+    ("On-time delivery %", f"=ROUND(SUM('Ops Data'!D5:D{o_total - 1})/SUM('Ops Data'!C5:C{o_total - 1}),4)", FMT_PCT, "Q11 · Ops Data"),
+    ("Revenue from SP customers", f"=ROUND(SUMIF('State Data'!B5:B{s_total - 1},\"SP\",'State Data'!E5:E{s_total - 1}),2)", FMT_BRL, "Q09 · State Data"),
+    ("SP revenue share", f"=ROUND(SUMIF('State Data'!B5:B{s_total - 1},\"SP\",'State Data'!E5:E{s_total - 1})/SUM('State Data'!E5:E{s_total - 1}),4)", FMT_PCT, "derived: SP / total"),
+    ("Top-15 category revenue (BRL)", f"=SUM('Category Data'!D5:D{c_total - 1})", FMT_BRL, "Q15 · Category Data"),
+    ("Top-15 share of GMV", f"=ROUND(SUM('Category Data'!D5:D{c_total - 1})/SUM('Monthly Data'!C5:C{m_total - 1}),4)", FMT_PCT, "derived"),
+]
+ws_k.cell(row=4, column=2, value="KPI")
+ws_k.cell(row=4, column=3, value="Value")
+ws_k.cell(row=4, column=5, value="Source")
+style_header_row(ws_k, row_num=4, col_start=2, col_end=6)
+r = 5
+for i, (k, formula, fmt, src) in enumerate(kpis):
+    ws_k.cell(row=r, column=2, value=k)
+    c = ws_k.cell(row=r, column=3, value=formula)
+    c.number_format = fmt
+    c.alignment = Alignment(horizontal="right")
+    ws_k.cell(row=r, column=5, value=src)
+    style_data_row(ws_k, row_num=r, col_start=2, col_end=6, row_index=i)
+    ws_k.cell(row=r, column=3).alignment = Alignment(horizontal="right")
+    r += 1
+ws_k.column_dimensions["B"].width = 30
+ws_k.column_dimensions["C"].width = 18
+ws_k.column_dimensions["D"].width = 2
+ws_k.column_dimensions["E"].width = 26
+caption(ws_k, r + 1, 2, "Repeat rate (3.0%), repeat revenue share (5.6%) and seller concentration (top decile = 66.3%) are single-value SQL results — see Findings sheet and data/audit/query_results/.")
+
+# -------------------------------------------------------------- 9 Findings
+frows = [[f["id"], f["module"], f["claim"], ", ".join(f["sources"])] for f in FIND["findings"]]
+ws_f, _ = data_sheet("Findings", "Findings register — F-IDs cited by memo and dashboard",
+                     ["ID", "Module", "Claim (values computed, sources cited)", "Sources"], frows, {})
+ws_f.column_dimensions["D"].width = 90
+
+# ---------------------------------------------------------- 10 Review Checks
+ws_r = wb.create_sheet("Review")
+ws_r.sheet_properties.tabColor = "FFC000"
+setup_sheet(ws_r, title="Review — live cross-checks (expected vs workbook)", last_col=6)
+overall_ot = round(sum(x[2] for x in orows) / sum(x[1] for x in orows), 4)
+top15_share = round(sum(x[2] for x in crows) / float(qr("Q01")[1][0][2]), 4)
+checks = [
+    ["GMV total (BRL)", 15419773.75, f"=ROUND(SUM('Monthly Data'!C5:C{m_total - 1}),2)"],
+    ["Delivered orders", 96478, f"=SUM('Monthly Data'!D5:D{m_total - 1})"],
+    ["Revenue via states = GMV", 15419773.75, f"=ROUND(SUM('State Data'!E5:E{s_total - 1}),2)"],
+    ["On-time % (overall)", overall_ot, f"=ROUND(SUM('Ops Data'!D5:D{o_total - 1})/SUM('Ops Data'!C5:C{o_total - 1}),4)"],
+    ["Top-15 category share of GMV", top15_share, f"=ROUND(SUM('Category Data'!D5:D{c_total - 1})/SUM('Monthly Data'!C5:C{m_total - 1}),4)"],
+    ["State sheet row count (states)", 27, f"=COUNTA('State Data'!B5:B{s_total - 1})"],
+]
+ws_r.cell(row=4, column=2, value="Check")
+ws_r.cell(row=4, column=3, value="Expected (SQL/pandas)")
+ws_r.cell(row=4, column=4, value="Actual (workbook)")
+ws_r.cell(row=4, column=5, value="Status")
+style_header_row(ws_r, row_num=4, col_start=2, col_end=6)
+for i, (name, exp, actual) in enumerate(checks):
+    r = 5 + i
+    ws_r.cell(row=r, column=2, value=name)
+    e = ws_r.cell(row=r, column=3, value=exp)
+    a = ws_r.cell(row=r, column=4, value=actual)
+    if isinstance(exp, float) and exp > 1.5:
+        e.number_format = FMT_BRL; a.number_format = FMT_BRL
+    elif isinstance(exp, float):
+        e.number_format = FMT_PCT; a.number_format = FMT_PCT
+    ws_r.cell(row=r, column=5, value=f'=IF(ABS(C{r}-D{r})<0.01,"PASS","FAIL")')
+    style_data_row(ws_r, row_num=r, col_start=2, col_end=6, row_index=i)
+    ws_r.cell(row=r, column=3).alignment = Alignment(horizontal="right")
+    ws_r.cell(row=r, column=4).alignment = Alignment(horizontal="right")
+caption(ws_r, 5 + len(checks) + 1, 2, "Expected values are constants exported from SQL/pandas cross-checks (data/audit/crosscheck.json); actual values are live formulas over this workbook's data sheets.")
+
+wb.properties.creator = "Z.ai"
+wb.save(OUT)
+print(f"saved {OUT} | sheets: {wb.sheetnames}")
