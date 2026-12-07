@@ -148,9 +148,23 @@ LIMITS = [
 ]
 
 # ------------------------------------------------------------------ helpers
+def count_attrs(n):
+    """Split a display number into count-up data attributes."""
+    import re
+    m = re.match(r'^(R\$ )?([\d,]+(?:\.\d+)?)(.*)$', n)
+    if not m:
+        return ""
+    prefix, number, suffix = m.group(1) or "", m.group(2), m.group(3) or ""
+    target = number.replace(",", "")
+    dec = len(number.split(".")[1]) if "." in number else 0
+    return (f' data-count="{target}" data-dec="{dec}"'
+            f' data-prefix="{prefix}" data-suffix="{suffix}"')
+
+
 def stat_band():
     cells = "".join(
-        f'<div class="stat"><div class="stat-n">{n}</div><div class="stat-l">{l}</div>'
+        f'<div class="stat"><div class="stat-n"{count_attrs(n)}>{n}</div>'
+        f'<div class="stat-l">{l}</div>'
         f'<div class="stat-trace">trace {t}</div></div>' for n, l, t in STATS)
     return f'<div class="stats">{cells}</div>'
 
@@ -174,7 +188,7 @@ def exhibits_html():
     for fname, no, title, trace, cap in EXHIBITS:
         cls = "exhibit full" if fname in FULL else "exhibit"
         out.append(f'''<figure class="{cls}">
-  <img src="assets/charts/{fname}" alt="{title}" loading="lazy">
+  <div class="shot"><img src="assets/charts/{fname}" alt="{title}" loading="lazy"></div>
   <figcaption>
     <div class="ex-no">EXHIBIT {no}</div>
     <div class="ex-title">{title}</div>
@@ -204,7 +218,7 @@ def audit_tables():
       <thead><tr><th>Claim</th><th>SQL</th><th>Python</th><th>Status</th></tr></thead>
       <tbody>{crows}</tbody>
     </table></div>
-    <p class="small">Full derivation chain: <a href="docs/VERIFICATION_LEDGER.md"><code>docs/VERIFICATION_LEDGER.md</code></a></p>
+    <p class="small">Full derivation chain: <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/VERIFICATION_LEDGER.md"><code>docs/VERIFICATION_LEDGER.md</code></a></p>
   </div>
   <div>
     <h3>Quirk registry</h3>
@@ -213,7 +227,7 @@ def audit_tables():
       <thead><tr><th>ID</th><th>Quirk</th><th>Verdict</th></tr></thead>
       <tbody>{qrows}</tbody>
     </table></div>
-    <p class="small">Full evidence ledger: <a href="docs/DATA_AUDIT.md"><code>docs/DATA_AUDIT.md</code></a></p>
+    <p class="small">Full evidence ledger: <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/DATA_AUDIT.md"><code>docs/DATA_AUDIT.md</code></a></p>
   </div>
 </div>'''
 
@@ -241,6 +255,14 @@ HTML = f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marketplace Metrics — Orders: 100k, Decisions: 3</title>
 <meta name="description" content="A full-stack data-analysis case file on the Olist Brazilian e-commerce dataset: 100k orders audited, three defensible decisions, every number traceable to SQL.">
+<meta name="theme-color" content="#f7f2ea">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marketplace Metrics — Orders: 100k, Decisions: 3">
+<meta property="og:description" content="A full-stack data-analysis case file on the Olist Brazilian e-commerce dataset: 100k orders audited, three defensible decisions, every number traceable to SQL.">
+<meta property="og:url" content="https://arnob-54.github.io/marketplace-metrics/">
+<meta property="og:image" content="https://arnob-54.github.io/marketplace-metrics/assets/charts/X01_monthly_revenue.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -248,56 +270,106 @@ HTML = f'''<!DOCTYPE html>
 :root {{
   --paper:#f7f2ea; --paper2:#f1e9dc; --ink:#1b1512; --ox:#6e1423; --bronze:#8a6d3b;
   --gray:#8a8378; --hair:#d8cfc0; --serif:"Fraunces",Georgia,serif; --sans:"Archivo",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --mono:"JetBrains Mono",ui-monospace,monospace; --ease:cubic-bezier(.22,.61,.36,1);
 }}
 * {{ box-sizing:border-box; margin:0; padding:0 }}
 html {{ scroll-behavior:smooth }}
 body {{ background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.6 }}
+::selection {{ background:var(--ox); color:var(--paper) }}
 .wrap {{ max-width:1120px; margin:0 auto; padding:0 clamp(18px,4vw,48px) }}
-a {{ color:var(--ox); text-underline-offset:3px }}
+.skip {{ position:absolute; left:-9999px; top:0; z-index:50; background:var(--ink); color:var(--paper); padding:10px 16px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none }}
+.skip:focus {{ left:12px; top:12px }}
+a {{ color:var(--ox); text-underline-offset:3px; text-decoration-thickness:1px; transition:color .2s ease, text-decoration-thickness .2s ease }}
+a:hover {{ text-decoration-thickness:2px }}
+:focus-visible {{ outline:2px solid var(--ox); outline-offset:3px }}
 code {{ font-family:var(--mono); font-size:.85em }}
+
+/* motion */
+@media (prefers-reduced-motion: reduce) {{
+  html {{ scroll-behavior:auto }}
+  *, *::before, *::after {{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important }}
+}}
+@keyframes rise {{ from {{ opacity:0; transform:translateY(16px) }} to {{ opacity:1; transform:none }} }}
 
 /* topbar */
 .topbar {{ position:sticky; top:0; z-index:20; background:rgba(247,242,234,.92); backdrop-filter:blur(6px);
-  border-bottom:1px solid var(--hair) }}
-.topbar .wrap {{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding-top:14px; padding-bottom:14px }}
-.wordmark {{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; font-weight:600 }}
+  border-bottom:1px solid var(--hair); transition:box-shadow .3s var(--ease), background .3s var(--ease) }}
+.topbar.scrolled {{ box-shadow:0 10px 30px -24px rgba(27,21,18,.55) }}
+.topbar .wrap {{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:14px; padding-bottom:14px }}
+.wordmark {{ font-family:var(--mono); font-size:12px; letter-spacing:.22em; font-weight:600; white-space:nowrap }}
 .wordmark span {{ color:var(--ox) }}
-nav {{ display:flex; gap:clamp(10px,2vw,26px); flex-wrap:wrap }}
-nav a {{ font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); text-decoration:none; border-bottom:2px solid transparent; padding-bottom:2px }}
-nav a.on {{ border-color:var(--ox); color:var(--ox) }}
-@media (max-width:640px) {{ .topbar .wrap {{ flex-direction:column; align-items:flex-start; gap:8px }} }}
+.topbar nav {{ display:flex; gap:clamp(10px,2vw,26px); flex-wrap:wrap; align-items:center }}
+.topbar nav a {{ position:relative; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); text-decoration:none; padding-bottom:4px; transition:color .25s var(--ease) }}
+.topbar nav a::after {{ content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ox); transform:scaleX(0); transform-origin:right; transition:transform .3s var(--ease) }}
+.topbar nav a:hover,
+.topbar nav a.on {{ color:var(--ox) }}
+.topbar nav a:hover::after,
+.topbar nav a:focus-visible::after,
+.topbar nav a.on::after {{ transform:scaleX(1); transform-origin:left }}
+@media (max-width:640px) {{
+  .topbar .wrap {{ flex-direction:column; align-items:flex-start; gap:10px; padding-top:12px; padding-bottom:10px }}
+  .topbar nav {{ width:100%; flex-wrap:nowrap; overflow-x:auto; gap:18px; padding-bottom:2px; scrollbar-width:none; -ms-overflow-style:none }}
+  .topbar nav::-webkit-scrollbar {{ display:none }}
+  .topbar nav a {{ white-space:nowrap; font-size:11px }}
+}}
+@media (max-width:420px) {{
+  .wordmark {{ font-size:10px; letter-spacing:.14em; white-space:normal }}
+}}
 
 /* hero */
-.hero {{ padding:clamp(56px,10vw,120px) 0 clamp(40px,7vw,72px); border-bottom:1px solid var(--hair) }}
+main section[id] {{ scroll-margin-top:92px }}
+@media (max-width:640px) {{ main section[id] {{ scroll-margin-top:122px }} }}
+.hero {{ padding:clamp(56px,10vw,120px) 0 clamp(40px,7vw,72px); position:relative }}
 .kicker {{ font-family:var(--mono); font-size:clamp(10px,1.3vw,12px); letter-spacing:.24em; color:var(--bronze); margin-bottom:clamp(16px,3vw,28px) }}
-h1 {{ font-family:var(--serif); font-weight:560; font-size:clamp(2.9rem,8.5vw,6.2rem); line-height:1.02; letter-spacing:-.015em; max-width:14ch }}
+h1 {{ font-family:var(--serif); font-weight:560; font-size:clamp(2.9rem,8.5vw,6.2rem); line-height:1.02; letter-spacing:-.015em; max-width:14ch; text-wrap:balance }}
 h1 em {{ font-style:italic; color:var(--ox) }}
-.lede {{ margin-top:clamp(18px,3vw,28px); max-width:56ch; font-size:clamp(1rem,1.6vw,1.15rem); color:#4a423b }}
+.lede {{ margin-top:clamp(18px,3vw,28px); max-width:56ch; font-size:clamp(1rem,1.6vw,1.15rem); color:#4a423b; text-wrap:pretty }}
 .stats {{ margin-top:clamp(34px,6vw,64px); display:grid; grid-template-columns:repeat(6,1fr); border-top:1px solid var(--hair) }}
-.stat {{ padding:18px 14px 6px 0; border-right:1px solid var(--hair) }}
+.stat {{ min-width:0; padding:18px 14px 8px 14px; border-right:1px solid var(--hair) }}
+.stat:first-child {{ padding-left:0 }}
 .stat:last-child {{ border-right:none }}
-.stat-n {{ font-family:var(--serif); font-size:clamp(1.45rem,2.6vw,2.1rem); font-weight:600; color:var(--ox); letter-spacing:-.01em }}
+.stat-n {{ font-family:var(--serif); font-size:clamp(1.45rem,2.6vw,2.1rem); font-weight:600; color:var(--ox); letter-spacing:-.01em; font-variant-numeric:tabular-nums }}
 .stat-l {{ font-size:12px; color:#4a423b; margin-top:2px }}
 .stat-trace {{ font-family:var(--mono); font-size:9px; letter-spacing:.18em; color:var(--gray); margin-top:8px; text-transform:uppercase }}
-@media (max-width:900px) {{ .stats {{ grid-template-columns:repeat(3,1fr) }} .stat:nth-child(3n) {{ border-right:none }} .stat:nth-child(-n+3) {{ border-bottom:1px solid var(--hair) }} }}
-@media (max-width:560px) {{ .stats {{ grid-template-columns:repeat(2,1fr) }} .stat {{ border-bottom:1px solid var(--hair) }} .stat:nth-child(2n) {{ border-right:none }} .stat:nth-child(-n+4) {{ border-bottom:1px solid var(--hair) }} }}
+@media (max-width:900px) {{
+  .stats {{ grid-template-columns:repeat(3,1fr) }}
+  .stat {{ border-bottom:1px solid var(--hair) }}
+  .stat:nth-child(3n+1) {{ padding-left:0 }}
+  .stat:nth-child(3n) {{ border-right:none; padding-right:0 }}
+  .stat:nth-child(n+4) {{ border-bottom:none }}
+}}
+@media (max-width:560px) {{
+  .stats {{ grid-template-columns:repeat(2,1fr) }}
+  .stat {{ padding:16px 14px 12px; border-bottom:1px solid var(--hair) }}
+  .stat:nth-child(2n+1) {{ padding-left:0 }}
+  .stat:nth-child(2n) {{ border-right:none; padding-right:0 }}
+  .stat:nth-child(n+5) {{ border-bottom:none }}
+}}
+@media (prefers-reduced-motion: no-preference) {{
+  .hero[data-enter] .kicker,
+  .hero[data-enter] h1,
+  .hero[data-enter] .lede,
+  .hero[data-enter] .stats {{ opacity:0; transform:translateY(16px); animation:rise .85s var(--ease) forwards }}
+  .hero[data-enter] h1 {{ animation-delay:.06s }}
+  .hero[data-enter] .lede {{ animation-delay:.12s }}
+  .hero[data-enter] .stats {{ animation-delay:.2s }}
+}}
 
 /* sections */
 section {{ padding:clamp(48px,8vw,96px) 0 }}
 section + section {{ border-top:1px solid var(--hair) }}
 .sec-no {{ font-family:var(--serif); font-style:italic; color:var(--ox); font-size:clamp(1rem,1.6vw,1.2rem); letter-spacing:.02em }}
-h2 {{ font-family:var(--serif); font-weight:560; font-size:clamp(1.9rem,4.6vw,3.1rem); line-height:1.08; margin:10px 0 8px; letter-spacing:-.01em }}
-.sec-lede {{ color:#4a423b; max-width:62ch; margin-bottom:clamp(26px,4vw,44px) }}
+h2 {{ font-family:var(--serif); font-weight:560; font-size:clamp(1.9rem,4.6vw,3.1rem); line-height:1.08; margin:10px 0 8px; letter-spacing:-.01em; text-wrap:balance }}
+.sec-lede {{ color:#4a423b; max-width:62ch; margin-bottom:clamp(26px,4vw,44px); text-wrap:pretty }}
 
 /* decisions */
-.decision {{ display:grid; grid-template-columns:110px 1fr; gap:clamp(16px,3vw,40px); border-top:1px solid var(--hair); padding:clamp(28px,4vw,44px) 0 }}
+.decision {{ display:grid; grid-template-columns:110px 1fr; gap:clamp(16px,3vw,40px); border-top:1px solid var(--hair); padding:clamp(28px,4vw,44px) 0; align-items:start }}
 .decision:first-of-type {{ border-top:none; padding-top:0 }}
 .d-num {{ font-family:var(--serif); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:600; color:var(--ox); line-height:1 }}
 .d-num span {{ display:block; font-size:.4em; color:var(--bronze); font-style:italic }}
 .d-tag {{ font-family:var(--mono); font-size:10px; letter-spacing:.22em; color:var(--bronze); margin-bottom:10px }}
-.decision h3 {{ font-family:var(--serif); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:600; line-height:1.15; margin-bottom:14px }}
-.d-body p {{ max-width:68ch; color:#3a332d }}
+.decision h3 {{ font-family:var(--serif); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:600; line-height:1.15; margin-bottom:14px; text-wrap:balance }}
+.d-body p {{ max-width:68ch; color:#3a332d; text-wrap:pretty }}
 .d-actions {{ margin-top:18px; display:flex; gap:18px; align-items:flex-start; background:var(--paper2); border-left:3px solid var(--ox); padding:14px 18px }}
 .d-actions-t {{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:var(--ox); white-space:nowrap; padding-top:3px }}
 .d-actions ul {{ list-style:none }}
@@ -307,10 +379,13 @@ h2 {{ font-family:var(--serif); font-weight:560; font-size:clamp(1.9rem,4.6vw,3.
 @media (max-width:640px) {{ .decision {{ grid-template-columns:1fr }} .d-num {{ font-size:2rem }} .d-num span {{ display:inline; margin-left:8px }} .d-actions {{ flex-direction:column; gap:6px }} }}
 
 /* exhibits */
-.exhibits {{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,4vw,48px) clamp(20px,3vw,36px) }}
-.exhibit {{ border-top:1px solid var(--hair); padding-top:16px }}
+.exhibits {{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,4vw,48px) clamp(20px,3vw,36px); align-items:start }}
+.exhibit {{ border-top:1px solid var(--hair); padding-top:16px; transition:border-color .3s ease }}
+.exhibit:hover {{ border-top-color:var(--ox) }}
 .exhibit.full {{ grid-column:1/-1 }}
-.exhibit img {{ width:100%; height:auto; display:block; border:1px solid var(--hair) }}
+.shot {{ overflow:hidden; border:1px solid var(--hair); background:var(--paper2) }}
+.shot img {{ width:100%; height:auto; display:block; border:0; transition:transform .6s var(--ease) }}
+.exhibit:hover .shot img {{ transform:scale(1.02) }}
 figcaption {{ margin-top:12px }}
 .ex-no {{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; color:var(--ox) }}
 .ex-title {{ font-family:var(--serif); font-size:1.15rem; font-weight:600; margin:4px 0 4px }}
@@ -318,16 +393,27 @@ figcaption {{ margin-top:12px }}
 @media (max-width:720px) {{ .exhibits {{ grid-template-columns:1fr }} }}
 
 /* method */
-.pipeline {{ display:grid; grid-template-columns:repeat(5,1fr); gap:0; border-top:1px solid var(--hair); margin-bottom:clamp(30px,5vw,48px) }}
-.stage {{ padding:18px 16px 22px 0; border-right:1px solid var(--hair) }}
-.stage:last-child {{ border-right:none }}
+.pipeline {{ display:grid; grid-template-columns:repeat(5,1fr); gap:0; border-top:1px solid var(--hair); margin-bottom:clamp(30px,5vw,48px); align-items:stretch }}
+.stage {{ padding:18px 16px 22px 16px; border-right:1px solid var(--hair) }}
+.stage:first-child {{ padding-left:0 }}
+.stage:last-child {{ border-right:none; padding-right:0 }}
 .s-no {{ font-family:var(--serif); font-style:italic; color:var(--ox); font-size:1.3rem }}
 .s-t {{ font-weight:600; font-size:.95rem; margin-top:6px }}
 .s-tool {{ font-weight:400; color:var(--bronze); font-size:.8rem }}
 .s-d {{ font-size:.85rem; color:#4a423b; margin-top:6px }}
-@media (max-width:900px) {{ .pipeline {{ grid-template-columns:1fr 1fr }} .stage {{ border-bottom:1px solid var(--hair) }} .stage:nth-child(2n) {{ border-right:none }} }}
-@media (max-width:560px) {{ .pipeline {{ grid-template-columns:1fr }} .stage {{ border-right:none }} }}
-h3 {{ font-family:var(--serif); font-size:clamp(1.25rem,2.4vw,1.6rem); font-weight:600; margin-bottom:14px }}
+@media (max-width:900px) {{
+  .pipeline {{ grid-template-columns:1fr 1fr }}
+  .stage {{ border-bottom:1px solid var(--hair) }}
+  .stage:nth-child(2n+1) {{ padding-left:0 }}
+  .stage:nth-child(2n) {{ border-right:none; padding-right:0 }}
+  .stage:last-child {{ grid-column:1/-1; border-right:none; border-bottom:none; padding-right:0 }}
+}}
+@media (max-width:560px) {{
+  .pipeline {{ grid-template-columns:1fr }}
+  .stage {{ padding:16px 0; border-right:none; border-bottom:1px solid var(--hair) }}
+  .stage:last-child {{ border-bottom:none }}
+}}
+h3 {{ font-family:var(--serif); font-size:clamp(1.25rem,2.4vw,1.6rem); font-weight:600; margin-bottom:14px; text-wrap:balance }}
 
 /* tables */
 .twrap.narrow {{ max-width:760px }}
@@ -341,24 +427,39 @@ td.mono {{ font-family:var(--mono); font-size:.8rem; white-space:nowrap }}
 .v-partial {{ color:var(--bronze); border:1px solid var(--bronze) }}
 .v-not {{ color:var(--gray); border:1px solid var(--gray) }}
 .small {{ font-size:.85rem; color:#4a423b; margin:10px 0 }}
-.audit-cols {{ display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(24px,4vw,48px) }}
+.audit-cols {{ display:grid; grid-template-columns:1.1fr 1fr; gap:clamp(24px,4vw,48px); align-items:start }}
 .audit-cols > div {{ min-width:0 }}
-.twrap {{ overflow-x:auto; border:1px solid var(--hair); max-width:100% }}
+.twrap {{ overflow-x:auto; border:1px solid var(--hair); max-width:100%; -webkit-overflow-scrolling:touch }}
 @media (max-width:860px) {{ .audit-cols {{ grid-template-columns:1fr }} }}
 
 /* limits */
 .limits {{ list-style:none; max-width:72ch }}
-.limits li {{ padding:14px 0 14px 0; border-top:1px solid var(--hair); font-size:.95rem; color:#3a332d }}
+.limits li {{ padding:14px 0 14px 0; border-top:1px solid var(--hair); font-size:.95rem; color:#3a332d; text-wrap:pretty }}
 .limits li:first-child {{ border-top:none }}
 .limits strong {{ font-weight:600; color:var(--ink) }}
 
-/* footer */
-footer {{ border-top:2px solid var(--ink); padding:clamp(30px,5vw,48px) 0 clamp(40px,6vw,64px); color:#4a423b; font-size:.88rem }}
-footer .fm {{ font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--ink); margin-bottom:14px }}
-footer p {{ max-width:70ch; margin:6px 0 }}
+/* footer feed */
+footer {{ border-top:2px solid var(--ink); padding:clamp(40px,6vw,64px) 0 28px; color:#4a423b; font-size:.9rem }}
+.foot-grid {{ display:grid; grid-template-columns:1.6fr 1fr 1fr; gap:clamp(24px,4vw,56px); padding-bottom:clamp(28px,4vw,44px) }}
+.foot-brand {{ min-width:0 }}
+.foot-brand .fm {{ font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--ink); margin-bottom:12px }}
+footer p {{ max-width:56ch; margin:0 0 10px }}
+.foot-license {{ font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--gray) }}
+.foot-h {{ font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink); margin-bottom:12px }}
+.foot-col {{ display:flex; flex-direction:column; align-items:flex-start; gap:8px }}
+.foot-col a {{ position:relative; color:#4a423b; text-decoration:none; padding-bottom:2px; transition:color .2s ease }}
+.foot-col a::after {{ content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background:var(--ox); transform:scaleX(0); transform-origin:right; transition:transform .3s var(--ease) }}
+.foot-col a:hover {{ color:var(--ox) }}
+.foot-col a:hover::after {{ transform:scaleX(1); transform-origin:left }}
+.foot-base {{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid var(--hair); padding-top:18px; font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--gray) }}
+.foot-base a {{ color:var(--gray); text-decoration:none; border-bottom:1px solid transparent; transition:color .2s ease, border-color .2s ease }}
+.foot-base a:hover {{ color:var(--ox); border-color:var(--ox) }}
+@media (max-width:760px) {{ .foot-grid {{ grid-template-columns:1fr 1fr }} .foot-brand {{ grid-column:1/-1 }} }}
+@media (max-width:520px) {{ .foot-grid {{ grid-template-columns:1fr }} .foot-base {{ flex-direction:column; gap:8px }} }}
 </style>
 </head>
-<body>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
 
 <header class="topbar"><div class="wrap">
   <div class="wordmark">MARKETPLACE<span> METRICS</span> · CASE FILE 03</div>
@@ -368,8 +469,8 @@ footer p {{ max-width:70ch; margin:6px 0 }}
   </nav>
 </div></header>
 
-<main>
-<section class="hero"><div class="wrap">
+<main id="content">
+<section class="hero" data-enter><div class="wrap">
   <div class="kicker">CASE FILE · OLIST BRAZILIAN E-COMMERCE · SEP 2016 – OCT 2018 · 9 SOURCE TABLES · 1 MARKETPLACE</div>
   <h1>Orders: 100k.<br><em>Decisions: 3.</em></h1>
   <p class="lede">A full-stack analysis of {num(99441)} orders and {num(112650)} order lines from a major Brazilian online marketplace — audited at ingest, loaded into a MySQL star schema, answered through a documented 20-query business library, and closed with three decisions a manager could act on. Every figure on this page carries its trace ID.</p>
@@ -413,20 +514,81 @@ footer p {{ max-width:70ch; margin:6px 0 }}
 </main>
 
 <footer><div class="wrap">
-  <div class="fm">MARKETPLACE METRICS — ORDERS: 100K, DECISIONS: 3</div>
-  <p>Built with Python (pandas, matplotlib), MySQL 8-compatible schema on MariaDB 11.8, an Excel audit workbook, and Power BI / Tableau build specs. Repository: <a href="https://github.com/arnob-54/marketplace-metrics">github.com/arnob-54/marketplace-metrics</a>. Portfolio: <a href="https://arnob-54.github.io/My-Portfolio/">arnob-54.github.io/My-Portfolio</a>.</p>
-  <p>Data: Olist Brazilian E-commerce dataset (Kaggle, olistbr/brazilian-ecommerce), released under CC BY-NC-SA 4.0. This analysis is non-commercial and attributed.</p>
-  <p>Every number on this page is re-derivable from <code>sql/query_library.sql</code> against the schema in <code>sql/00_schema.sql</code>; the claim-by-claim receipt lives in <code>docs/VERIFICATION_LEDGER.md</code>.</p>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <div class="fm">MARKETPLACE METRICS — ORDERS: 100K, DECISIONS: 3</div>
+      <p>Built with Python (pandas, matplotlib), MySQL 8-compatible schema on MariaDB 11.8, an Excel audit workbook, and Power BI / Tableau build specs. Every number on this page is re-derivable from the SQL in this repository.</p>
+      <p class="foot-license">Data CC BY-NC-SA 4.0 · Code MIT</p>
+    </div>
+    <nav class="foot-col" aria-label="Case file">
+      <div class="foot-h">Case file</div>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/MEMO.md">Memo — three decisions</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/VERIFICATION_LEDGER.md">Verification ledger</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/DATA_AUDIT.md">Data audit — 16 quirks</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/LIMITATIONS.md">Limitations</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/docs/PORTFOLIO_BRIEF.md">Portfolio brief</a>
+    </nav>
+    <nav class="foot-col" aria-label="Source">
+      <div class="foot-h">Source</div>
+      <a href="https://github.com/arnob-54/marketplace-metrics">GitHub repository</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/sql/query_library.sql">SQL query library</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/sql/00_schema.sql">Star schema</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/excel/marketplace-metrics-audit.xlsx">Excel audit workbook</a>
+      <a href="https://github.com/arnob-54/marketplace-metrics/blob/main/powerbi/BUILD_SPEC.md">Power BI build spec</a>
+    </nav>
+  </div>
+  <div class="foot-base">
+    <span>Case file 03 · 2026</span>
+    <span>Portfolio: <a href="https://arnob-54.github.io/My-Portfolio/">arnob-54.github.io/My-Portfolio</a> · <a href="#top">Back to top ↑</a></span>
+  </div>
 </div></footer>
 
 <script>
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const nav = document.querySelectorAll('#nav a');
 const secs = [...document.querySelectorAll('main section[id]')];
 const io = new IntersectionObserver(es => {{
-  es.forEach(e => {{ if (e.isIntersecting) nav.forEach(a =>
-    a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }});
+  es.forEach(e => {{
+    if (!e.isIntersecting) return;
+    nav.forEach(a => {{
+      const on = a.getAttribute('href') === '#' + e.target.id;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }});
+  }});
 }}, {{ rootMargin: '-40% 0px -55% 0px' }});
 secs.forEach(s => io.observe(s));
+
+const topbar = document.querySelector('.topbar');
+const onScroll = () => topbar.classList.toggle('scrolled', window.scrollY > 8);
+onScroll();
+window.addEventListener('scroll', onScroll, {{ passive:true }});
+
+if (!reduceMotion.matches) {{
+  const nums = document.querySelectorAll('.stat-n[data-count]');
+  const fmt = (n, dec) => n.toLocaleString('en-US', {{ minimumFractionDigits:dec, maximumFractionDigits:dec }});
+  const run = el => {{
+    const target = parseFloat(el.dataset.count);
+    const dec = parseInt(el.dataset.dec || '0', 10);
+    const pre = el.dataset.prefix || '';
+    const suf = el.dataset.suffix || '';
+    const start = performance.now();
+    const tick = now => {{
+      const t = Math.min(1, (now - start) / 1100);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = pre + fmt(target * eased, dec) + suf;
+      if (t < 1) requestAnimationFrame(tick);
+    }};
+    requestAnimationFrame(tick);
+  }};
+  const sio = new IntersectionObserver(es => {{
+    es.forEach(e => {{
+      if (e.isIntersecting) {{ run(e.target); sio.unobserve(e.target); }}
+    }});
+  }}, {{ threshold:.6 }});
+  nums.forEach(el => sio.observe(el));
+}}
 </script>
 </body>
 </html>
